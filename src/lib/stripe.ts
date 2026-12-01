@@ -51,6 +51,11 @@ export async function getStripeSubscription(id: string) {
   return stripeRequest<StripeSubscription>(`/subscriptions/${encodeURIComponent(id)}`);
 }
 
+export async function getStripeCustomerEmail(id: string) {
+  const customer = await stripeRequest<{ email?: string | null }>(`/customers/${encodeURIComponent(id)}`);
+  return customer.email ?? null;
+}
+
 export async function getStripeCheckoutSession(id: string) {
   return stripeRequest<StripeCheckoutSession>(
     `/checkout/sessions/${encodeURIComponent(id)}?expand%5B%5D=subscription`
