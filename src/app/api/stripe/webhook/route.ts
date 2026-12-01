@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { getStripeSubscription, getSubscriptionPeriodEnd, type StripeCheckoutSession, type StripeSubscription } from "@/lib/stripe";
+import { getStripeCustomerEmail, getStripeSubscription, getSubscriptionPeriodEnd, type StripeCheckoutSession, type StripeSubscription } from "@/lib/stripe";
 
 export const runtime = "nodejs";
 
@@ -41,7 +41,8 @@ function getAdminClient() {
 
 async function saveSubscription(subscription: StripeSubscription, email?: string | null) {
   const supabase = getAdminClient();
-  const normalizedEmail = email?.trim().toLowerCase();
+  const resolvedEmail = email?.trim().toLowerCase() || await getStripeCustomerEmail(subscription.customer);
+  const normalizedEmail = resolvedEmail?.trim().toLowerCase();
   const periodEnd = getSubscriptionPeriodEnd(subscription);
   const record: Record<string, unknown> = {
     stripe_subscription_id: subscription.id,
